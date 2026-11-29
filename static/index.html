@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FAQ Bot Demo</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { margin: 0; padding: 48px 16px; font: 16px/1.6 system-ui, sans-serif; background: Canvas; color: CanvasText; }
+    main { max-width: 640px; margin: 0 auto; }
+    code { background: rgba(127,127,127,.15); padding: 2px 6px; border-radius: 4px; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>FAQ Bot demo</h1>
+    <p>Click the animated avatar in the bottom-right corner. Answers come only from <code>data/faq.json</code>.</p>
+    <p>To add it to another site, paste one line before <code>&lt;/body&gt;</code>:</p>
+    <p><code>&lt;script src="https://YOUR-HOST/widget.js" defer&gt;&lt;/script&gt;</code></p>
+  </main>
+  <script src="/widget.js?v=chibi-avatar-4" defer></script>
+</body>
+</html>

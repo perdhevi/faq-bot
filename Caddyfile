@@ -1,0 +1,25 @@
+# Replace with your subdomain; point its DNS A record at the VPS first.
+# Caddy gets and renews the HTTPS certificate automatically.
+faq.example.com {
+	# Questions are tiny; refuse big bodies before they reach the API.
+	request_body {
+		max_size 4KB
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	# Optional: only allow the admin endpoints from your own IP(s).
+	# @admin_outside {
+	# 	path /admin/*
+	# 	not remote_ip 203.0.113.10
+	# }
+	# respond @admin_outside 404
+
+	# Caddy replaces any X-Forwarded-For sent by the visitor, so the API sees the real IP.
+	reverse_proxy api:8000
+}

@@ -1,0 +1,139 @@
+{
+  "faqs": [
+    {
+      "question": "What do you do?",
+      "aliases": ["who are you", "what is your role", "tell me about yourself"],
+      "answer": "I'm Raditya, a software engineer and support architect who builds AI-powered tools and agents: MCP servers, RAG pipelines and automation bots."
+    },
+    {
+      "question": "How many years of experience do you have?",
+      "aliases": ["how long have you been working", "years of experience", "how experienced are you"],
+      "answer": "Over 20 years in IT, including 15+ years as a Level 2 Support Architect at Trilogy (2010–2026)."
+    },
+    {
+      "question": "Are you available for work?",
+      "aliases": ["are you open to new roles", "can I hire you", "are you looking for a job", "open to remote work", "do you take freelance projects", "are you a freelancer", "can you work on my project", "can you help with my project"],
+      "answer": "Yes. I'm open to remote roles and freelance projects in AI/agent engineering. Reach me at raditya.perdhevi@gmail.com or on LinkedIn."
+    },
+    {
+      "question": "What programming languages do you use?",
+      "aliases": ["tech stack", "what languages do you know", "what is your stack", "what can you code in"],
+      "answer": "Mostly Python and JavaScript/Node.js today, plus Java, C#, C++ and Swift from earlier work. I use FastAPI, LangChain/LangGraph, PostgreSQL, Docker and AWS."
+    },
+    {
+      "question": "Do you have ERP experience?",
+      "aliases": ["everest erp", "erp support", "business systems experience"],
+      "answer": "Yes. I supported Everest ERP (IgniteTech) for years, covering inventory, accounting and logistics workflows."
+    },
+    {
+      "question": "What have you built with AI?",
+      "aliases": ["show me your projects", "portfolio", "ai projects", "where can I see your portfolio", "what are you working on", "what projects have you done", "what have you built"],
+      "answer": "Recent projects include pdf-mcp (an MCP server that answers questions about PDFs and links each answer to the exact page), a permission-aware RAG system, and this FAQ bot, which answers from a fixed Q&A list and never invents answers."
+    },
+    {
+      "question": "Where are you based?",
+      "aliases": ["location", "what timezone are you in", "where do you live"],
+      "answer": "Sidoarjo, East Java, Indonesia (UTC+7). I work remotely and overlap well with APAC and European hours."
+    },
+    {
+      "question": "How does this chatbot work?",
+      "aliases": ["is this an ai bot", "does this bot use chatgpt", "how do you answer"],
+      "answer": "It matches your question against my fixed FAQ list using exact and fuzzy matching, with local semantic matching when enabled. No generative LLM and no paid API: if it isn't sure, it says so and logs the question."
+    },
+    {
+      "question": "What services do you offer?",
+      "aliases": ["what can you help with", "what kind of projects do you take", "services", "what can you do for me"],
+      "answer": "Backend APIs (Python, Node.js, Java), AI/LLM integration (RAG, MCP servers, automation), third-party API and system integrations, cloud and DevOps (PostgreSQL, Docker, AWS, CI/CD), and maintaining or modernizing existing systems, including ERP."
+    },
+    {
+      "question": "Do you build MCP servers or RAG systems?",
+      "aliases": ["mcp server", "model context protocol", "rag", "retrieval augmented generation", "llm integration", "do you work with claude or chatgpt", "permission aware retrieval", "can document search respect user permissions"],
+      "answer": "Yes, that's my main focus. I build MCP servers that connect LLMs like Claude to real tools and data, and RAG pipelines that answer from your own documents with citations and per-user permissions."
+    },
+    {
+      "question": "Can you maintain or modernize an existing system?",
+      "aliases": ["legacy code", "maintenance", "modernization", "can you fix my existing app", "debugging", "delphi", "can you troubleshoot an existing system", "can you maintain a dot net application"],
+      "answer": "Yes. Years of Level 2 support taught me to find my way around large, unfamiliar codebases. I debug, maintain and modernize existing systems, from Delphi and .NET to Java and Python."
+    },
+    {
+      "question": "Do you use databases and cloud services?",
+      "aliases": ["postgresql", "sql", "aws", "docker", "ci cd", "devops", "deployment"],
+      "answer": "Yes: SQL and PostgreSQL, Docker, AWS and CI/CD pipelines. I can take a project from design through deployment, like this bot, which runs in Docker on a small VPS."
+    },
+    {
+      "question": "Do you do mobile or iOS development?",
+      "aliases": ["ios", "swift", "iphone app", "mobile app"],
+      "answer": "I have iOS/Swift experience from earlier work. Today I focus on backend and AI, but I can help on mobile projects that need a solid API behind them."
+    },
+    {
+      "question": "What is your educational background?",
+      "aliases": ["education", "do you have a degree", "where did you study", "what did you study"],
+      "answer": "I have a Bachelor's degree in Computer Science from STTS in Surabaya, Indonesia (1998–2004)."
+    },
+    {
+      "question": "Where have you worked before?",
+      "aliases": ["previous jobs", "career history", "resume", "cv", "employment history"],
+      "answer": "Most recently 15+ years at Trilogy as a Level 2 Support Architect. Earlier roles include Junior Developer at Kreators Software Factory, IT Engineer at Tamandayu, and EDP Supervisor at United Waru Biscuit Manufactory."
+    },
+    {
+      "question": "What languages do you speak?",
+      "aliases": ["do you speak english", "do you speak indonesian", "spoken languages", "bahasa indonesia"],
+      "answer": "English and Indonesian, both fluent."
+    },
+    {
+      "question": "What are your working hours?",
+      "aliases": ["working hours", "full time or part time", "how many hours per week", "what hours are you online"],
+      "answer": "I'm available full-time (30+ hours a week), based in UTC+7. That overlaps well with APAC and European working hours."
+    },
+    {
+      "question": "What are your rates?",
+      "aliases": ["how much do you charge", "hourly rate", "pricing", "do you do fixed price", "budget"],
+      "answer": "It depends on the scope. I work hourly or fixed-price. Email raditya.perdhevi@gmail.com with a short description of the project and I'll get back to you with an estimate."
+    },
+    {
+      "question": "Do you have client reviews?",
+      "aliases": ["upwork", "client references", "testimonials", "are you on upwork", "track record"],
+      "answer": "Yes. I've completed 21 projects on Upwork (fixed-price and hourly) with an identity-verified profile. You can read client feedback at https://www.upwork.com/freelancers/~017c61ba92b2c4bb37"
+    },
+    {
+      "question": "What does your pdf-mcp project do?",
+      "aliases": ["what is pdf mcp", "tell me about pdf mcp", "can pdf mcp read scanned documents", "does pdf mcp handle charts", "does pdf mcp cite page numbers", "pdf mcp technology", "how does pdf mcp separate customer documents"],
+      "answer": "I built pdf-mcp to answer questions about PDFs, including scanned pages and charts, with citations to the exact page and separation between customers' documents. It uses Python, Qdrant, Ollama, OCR and vision, packaged with Docker."
+    },
+    {
+      "question": "What professional training have you completed?",
+      "aliases": ["professional training", "training certificates", "deeplearning ai course", "generative ai for software development certificate", "linux foundation training", "lfs201", "lfs211"],
+      "answer": "I completed DeepLearning.AI's Generative AI for Software Development in November 2026. My training also includes the Linux Foundation's LFS201 and LFS211 courses."
+    },
+    {
+      "question": "What are you currently studying?",
+      "aliases": ["what are you learning", "aws study plans", "aws troubleshooting labs", "how do you keep your skills up to date"],
+      "answer": "I've now earned my AWS Certified Solutions Architect - Associate certification (SAA-C03). My learning plans have included focused troubleshooting labs around ALB, EC2, VPC networking, DNS, TLS and health checks, with Terraform and CloudFormation exercises."
+    },
+    {
+      "question": "Are you AWS certified?",
+      "aliases": ["aws certification", "saa c03", "have you passed saa c03", "aws saa c03 preparation", "solutions architect associate certification", "what aws certification do you hold"],
+      "answer": "Yes, I've earned the AWS Certified Solutions Architect - Associate certification (SAA-C03)."
+    },
+    {
+      "question": "What is your JobHunt project?",
+      "aliases": ["tell me about jobhunt", "job application tracker", "personal job tracking project", "radit jobhunt"],
+      "answer": "JobHunt is my personal job-application tracking project. I've also had its code and small-VPS deployment instructions reviewed for security and reliability."
+    },
+    {
+      "question": "Have you built a browser game?",
+      "aliases": ["3d browser game", "tell me about your browser game", "game on your website", "where can I see your game"],
+      "answer": "Yes, I've built a 3D browser game on my personal website, perdhevi.com, lander section, click on the keyboard image of this page."
+    },
+    {
+      "question": "What is your Landed game?",
+      "aliases": ["landed", "tell me about landed", "where can I play landed", "your itch io game", "recently published game", "what game did you publish", "short game on itch io"],
+      "answer": "I've published Landed, a short, small game on itch.io. You can find it at https://perdhevi1.itch.io/landed."
+    },
+    {
+      "question": "How can I contact you?",
+      "aliases": ["contact", "email", "how do I reach you", "linkedin", "get in touch", "website"],
+      "answer": "Email raditya.perdhevi@gmail.com, or find me on LinkedIn and Upwork. My website is perdhevi.com."
+    }
+  ]
+}

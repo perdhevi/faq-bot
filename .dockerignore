@@ -1,0 +1,10 @@
+# Keep the build context small and free of secrets: the image only needs requirements.txt, app/ and static/.
+.venv
+models
+data
+tests
+.idea
+.pytest_cache
+**/__pycache__
+.env
+*.md
