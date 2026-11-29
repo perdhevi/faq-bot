@@ -19,6 +19,9 @@ MODEL_CACHE = os.getenv("MODEL_CACHE", "models")
 
 ADMIN_TOKEN = os.getenv("ADMIN_TOKEN", "")
 ADMIN_TOKEN_MIN_LENGTH = 32
+# A generated token (secrets.token_urlsafe(32)) has ~30 different characters; typed patterns like
+# "1234567890..." or "aaaa..." have few. Rejects long-but-guessable tokens.
+ADMIN_TOKEN_MIN_DISTINCT = 16
 _PLACEHOLDER_TOKENS = {"change-me-to-a-long-random-string", "change-me", "changeme", "secret", "admin"}
 
 # Sites allowed to call the API from a browser. Empty = same origin only (the demo page still works).
@@ -60,9 +63,10 @@ def check_admin_token() -> None:
     if not ADMIN_TOKEN:
         log.warning("ADMIN_TOKEN is not set: /admin endpoints are disabled")
         return
-    if ADMIN_TOKEN.lower() in _PLACEHOLDER_TOKENS or len(ADMIN_TOKEN) < ADMIN_TOKEN_MIN_LENGTH:
+    if (ADMIN_TOKEN.lower() in _PLACEHOLDER_TOKENS or len(ADMIN_TOKEN) < ADMIN_TOKEN_MIN_LENGTH
+            or len(set(ADMIN_TOKEN)) < ADMIN_TOKEN_MIN_DISTINCT):
         raise RuntimeError(
-            f"ADMIN_TOKEN is a placeholder or shorter than {ADMIN_TOKEN_MIN_LENGTH} characters. "
+            f"ADMIN_TOKEN is a placeholder, a simple pattern, or shorter than {ADMIN_TOKEN_MIN_LENGTH} characters. "
             "Generate one with: python -c \"import secrets; print(secrets.token_urlsafe(32))\" "
             "(or leave it empty to disable the admin endpoints)."
         )

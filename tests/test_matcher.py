@@ -1,5 +1,6 @@
 import json
 import os
+import secrets
 import time
 from pathlib import Path
 
@@ -9,7 +10,7 @@ from fastapi.testclient import TestClient
 from app.matcher import FAQ
 
 FAQ_FILE = Path(__file__).parent.parent / "data" / "faq.json"
-TOKEN = "t" * 40
+TOKEN = secrets.token_urlsafe(32)
 
 
 def reload_api():
@@ -135,7 +136,8 @@ def api_env(tmp_path, monkeypatch):
     return monkeypatch
 
 
-@pytest.mark.parametrize("token", ["change-me-to-a-long-random-string", "short-token"])
+@pytest.mark.parametrize("token", ["change-me-to-a-long-random-string", "short-token",
+                                   "12345678901234567890123456789012", "a" * 40, "abcabcabcabcabcabcabcabcabcabcabc"])
 def test_weak_admin_token_refuses_to_start(api_env, token):
     api_env.setenv("ADMIN_TOKEN", token)
     with pytest.raises(RuntimeError, match="ADMIN_TOKEN"):

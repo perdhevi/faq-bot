@@ -133,11 +133,14 @@ Loading it straight from the bot also works, if you accept that trade-off:
 ```
 
 The widget uses Shadow DOM so your site's CSS won't break it, follows light/dark mode, and works on phones.
+Once the page fully loads, it opens with a short introduction and closes after eight seconds.
+Interacting with the chat cancels the automatic close; visitors can reopen it anytime by clicking the avatar.
 Set `CORS_ORIGINS` to your site's origin (e.g. `https://perdhevi.com`); the default allows no other sites.
 
 ## Security and privacy
 
-- **Admin token:** the app refuses to start if `ADMIN_TOKEN` is a placeholder or under 32 characters.
+- **Admin token:** the app refuses to start if `ADMIN_TOKEN` is a placeholder, a simple pattern
+  (like `1234567890...`), or under 32 characters.
   Leave it empty to turn `/admin/*` off. Optionally restrict `/admin/*` to your IP (commented example in `Caddyfile`).
 - **Abuse limits:** `/ask` allows `ASK_RATE_LIMIT` questions per visitor IP per minute (default 20), admin
   calls `ADMIN_RATE_LIMIT` (default 10). Requests over `MAX_BODY_BYTES` (4 KB) are rejected, both by Caddy and

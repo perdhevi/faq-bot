@@ -111,6 +111,8 @@
   let started = false;
   let busy = false;
   let finishReply = null;
+  let introTimer = null;
+  let interacted = false;
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   // Build links with DOM nodes, never by treating answer text as HTML.
@@ -217,6 +219,7 @@
   }
 
   async function send(q) {
+    keepChatOpen();
     q = q.trim();
     if (!q || busy) return;
     setBusy(true);
@@ -242,26 +245,65 @@
   }
 
   const launcher = $(".fab");
-  function setOpen(open) {
+  function setOpen(open, moveFocus = true) {
     if (!open) finishReply?.();
     panel.classList.toggle("open", open);
     launcher.setAttribute("aria-expanded", String(open));
     launcher.setAttribute("aria-label", open ? "Close chat" : "Open chat");
-    if (open) input.focus();
-    else launcher.focus();
+    if (moveFocus) {
+      if (open) input.focus();
+      else launcher.focus();
+    }
   }
+  function keepChatOpen() {
+    interacted = true;
+    clearTimeout(introTimer);
+    introTimer = null;
+  }
+  // Automatic greetings must not steal focus or close while someone is using the chat.
+  panel.addEventListener("pointerdown", keepChatOpen);
+  panel.addEventListener("focusin", keepChatOpen);
+  panel.addEventListener("input", keepChatOpen);
+  panel.addEventListener("wheel", keepChatOpen, { passive: true });
   root.addEventListener("keydown", (event) => {
+    keepChatOpen();
     if (event.key === "Escape" && panel.classList.contains("open")) {
       event.preventDefault();
       setOpen(false);
     }
   });
-  launcher.onclick = async () => {
-    setOpen(!panel.classList.contains("open"));
+  async function startChat() {
     if (started) return;
     started = true;
-    bubble("Hi! Ask a question, or pick one below.", "bot");
+    bubble("Hi! I'm your FAQ assistant. Have a question? Click my avatar anytime to chat, or pick a question below.", "bot");
     try { chips((await (await fetch(api + "/questions")).json()).slice(0, 4)); } catch (e) {}
+  }
+  launcher.onclick = () => {
+    keepChatOpen();
+    setOpen(!panel.classList.contains("open"));
+    startChat();
   };
   form.onsubmit = (e) => { e.preventDefault(); send(input.value); };
+
+  function introduce() {
+    if (interacted || started) return;
+    // Wait until the visitor can actually see the introduction.
+    if (document.hidden) {
+      document.addEventListener("visibilitychange", introduceWhenVisible);
+      return;
+    }
+    setOpen(true, false);
+    startChat();
+    introTimer = setTimeout(() => {
+      introTimer = null;
+      if (!interacted) setOpen(false, false);
+    }, 8000);
+  }
+  function introduceWhenVisible() {
+    if (document.hidden) return;
+    document.removeEventListener("visibilitychange", introduceWhenVisible);
+    introduce();
+  }
+  if (document.readyState === "complete") introduce();
+  else window.addEventListener("load", introduce, { once: true });
 })();
