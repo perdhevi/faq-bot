@@ -11,6 +11,105 @@ If it isn't confident, it says so, offers close matches, and logs the question f
 
 Everything runs on your VPS: no third-party services, no API keys, no per-request cost.
 
+## TLDR
+
+Run these commands in **Bash over SSH on your Linux VPS**, from `~/faq-bot` (or your actual
+deployment directory). Replace `faq.example.com` with your bot's domain. For a new server,
+complete [Deploy on a VPS](#deploy-on-a-vps) first to configure Docker, `.env`, permissions, DNS, and HTTPS.
+That setup reserves host UID/GID `10001` with a non-login `faqbot` account, so mounted data
+has a named owner on the VPS. See [Reserve the host service account](#reserve-the-host-service-account)
+for the one-time setup, including if you already deployed using numeric ownership.
+
+### Start the service
+
+```bash
+cd ~/faq-bot
+# Choose ONE, matching your proxy setup:
+docker compose --profile https up -d --build   # bundled Caddy handles HTTPS
+# OR:
+docker compose up -d --build api               # existing Nginx/Caddy handles HTTPS
+```
+
+Check that it is running:
+
+```bash
+docker compose ps
+docker compose logs --tail=100 api
+curl --fail --show-error http://127.0.0.1:8000/health
+curl --fail --show-error https://faq.example.com/health
+```
+
+Health should report `ok: true` and, when enabled, `semantic: true`. Containers use
+`restart: unless-stopped`; Docker must also start at VPS boot. To restart an unchanged API,
+use `docker compose restart api`. To apply `.env` edits, use
+`docker compose up -d --force-recreate api` instead.
+
+### Update during maintenance
+
+1. [Back up the working release](#1-back-up-the-working-release), including `.env`, `data/`,
+   and the rollback image. That procedure briefly stops the API for a consistent database backup.
+2. Fetch or upload the updated source using [Transfer or fetch the new release](#2-transfer-or-fetch-the-new-release).
+   For a Git deployment, review `git status --short`, preserve production edits, record
+   `git rev-parse HEAD`, then run `git pull --ff-only`. For uploads, omit the initial FAQ copy
+   and merge configuration changes. Preserve the production `.env` and `data/`.
+3. Run each command below separately; continue only if the previous command succeeds:
+
+```bash
+docker compose config --quiet
+docker compose build api
+docker compose up -d --no-deps api
+docker compose logs --tail=100 api
+curl --fail --show-error http://127.0.0.1:8000/health
+curl --fail --show-error https://faq.example.com/health
+```
+
+The build runs while the old API serves; replacing its container causes a short interruption.
+Test a known question and the website widget afterward. If you host a separate copy of
+`static/widget.js` on your website, copy the updated file there and redeploy the website too.
+FAQ-only edits to `data/faq.json` load on the next question without a restart.
+For proxy/Compose changes, a custom semantic model, or rollback, follow
+[Update an existing deployment](#update-an-existing-deployment). Do not run `docker compose down -v`;
+it deletes the bundled Caddy certificate volume.
+
+### Review unanswered questions
+
+The FAQ answers live in `data/faq.json`. Unanswered questions (including responses offering
+suggestions) live in **`~/faq-bot/data/misses.db`** with the default configuration. Successful
+answers are not logged. There is no admin dashboard; review the JSON in your terminal.
+
+To view the **latest 50**, enter the `ADMIN_TOKEN` from your VPS `.env` when prompted:
+
+```bash
+read -r -s -p 'Admin token: ' ADMIN_TOKEN; printf '\n'
+curl --fail --show-error -H "X-Admin-Token: $ADMIN_TOKEN" https://faq.example.com/admin/misses
+unset ADMIN_TOKEN
+```
+
+The result includes `ts` (UTC), `channel`, `question`, and `best_score`, newest first.
+An empty array means no retained unanswered questions. A 401 means the token is missing,
+incorrect, or admin access is disabled (`ADMIN_TOKEN=`); after changing `.env`, recreate the API.
+
+To review **all retained rows**, or when admin access is disabled, query SQLite read-only
+inside the running API container (no extra database tools needed):
+
+```bash
+docker compose exec -T api python - <<'PY'
+import json, os, sqlite3
+from pathlib import Path
+path = Path(os.getenv("DB_PATH", "data/misses.db")).resolve()
+with sqlite3.connect(path.as_uri() + "?mode=ro", uri=True) as db:
+    db.row_factory = sqlite3.Row
+    rows = db.execute("SELECT ts, channel, question, best_score FROM misses ORDER BY id DESC")
+    print(json.dumps([dict(row) for row in rows], ensure_ascii=False, indent=2))
+PY
+```
+
+Use repeated questions to add aliases or new answers in `data/faq.json`. Adding an FAQ does
+not mark or remove old misses. By default, cleanup runs at startup and every 100 logged misses,
+removing rows older than 90 days and keeping up to 10,000 rows. These limits are configured by
+`MISSES_RETENTION_DAYS` and `MISSES_MAX_ROWS`. Keep the database and any exports private;
+visitor questions can contain personal information.
+
 ## How matching works
 
 1. **Exact match** on the normalized question or any alias → answer.
@@ -182,7 +281,7 @@ git clone <your-repository-url> ~/faq-bot
 cd ~/faq-bot
 ```
 
-The current local project folder is not a Git repository. You can deploy it directly instead.
+Alternatively, deploy the project directly without using Git on the VPS.
 On your Windows PC, run in PowerShell:
 
 ```powershell
@@ -216,14 +315,57 @@ for example `https://perdhevi.com,https://www.perdhevi.com` (no trailing slashes
 Keep `FAQ_PATH=data/faq.json` and `DB_PATH=data/misses.db` so both use the persistent mount.
 Review the FAQ answers, contact details, and optional `FALLBACK_TEXT` before publishing.
 
+#### Reserve the host service account
+
+The Dockerfile creates the API user inside the image with UID `10001`. With normal Docker
+configuration (without rootless Docker or user-namespace remapping), Linux checks that same
+numeric UID when the API accesses the host's mounted `data/` directory. The API needs write
+access there for its SQLite database and journal files. Creating the container user does
+not create a host account or change the mounted directory's ownership.
+
+Reserve UID/GID `10001` on the VPS with a dedicated `faqbot` account. This gives the files
+a named host owner and prevents ordinary account creation from assigning that UID to
+someone else. First check both the numeric IDs and the proposed name:
+
 ```bash
-sudo chown -R 10001:10001 data
+getent passwd 10001
+getent group 10001
+getent passwd faqbot
+getent group faqbot
+```
+
+No output (exit status 2) means that entry was not found. **Only if all four entries are
+absent**, create the group and account. Run each command separately and stop on errors:
+
+```bash
+sudo groupadd --gid 10001 faqbot
+sudo useradd --uid 10001 --gid faqbot --no-create-home --shell /usr/sbin/nologin faqbot
+```
+
+These commands target Linux VPS distributions such as Debian/Ubuntu; verify that
+`/usr/sbin/nologin` exists on your server. No password is set, no home directory is created,
+and the account cannot use an interactive login shell.
+
+If the account already exists, skip creation only after confirming `faqbot` has UID `10001`
+and primary GID `10001`, and the `faqbot` group has GID `10001` (`id faqbot` shows the IDs).
+If a name or ID belongs to an unrelated account/group, or the setup is only partially complete,
+resolve that conflict before continuing; do not reuse or renumber an unrelated account.
+Rootless Docker or user-namespace remapping requires permissions for the mapped host UID
+instead, so do not apply this ownership recipe unchanged in those setups.
+
+Once the account and group match, set permissions from the project directory:
+
+```bash
+cd ~/faq-bot
+sudo chown -R faqbot:faqbot data
 sudo chmod -R u+rwX data
 docker compose config --quiet
 ```
 
-The API runs as uid 10001 and needs to write its SQLite database in `data/`.
-Use `sudo` when editing server FAQ files if your SSH user no longer has write permission.
+If you previously ran `chown -R 10001:10001 data`, creating the matching account/group
+simply gives those existing numeric owners a name; no data migration or container rebuild
+is needed. Keep the host account while retaining the service's files or backups.
+Use `sudo nano data/faq.json` when editing FAQ files if your SSH user lacks write permission.
 The model downloads during the build, so the VPS needs outbound internet access for that step.
 
 ### 4A. Start with the bundled Caddy (ports 80/443 available)
@@ -428,7 +570,7 @@ configuration files from the backup before recreating the API. For a full releas
 API, extract the archive into a separate recovery directory, and restore the previous source and
 configuration. Restore `data/` only if necessary: doing so loses FAQ edits and logged questions made
 since the backup. Remove files introduced by the failed release that were absent from the old release,
-restore uid 10001 ownership on `data/`, and start using the saved image override above.
+restore `faqbot:faqbot` ownership (UID/GID `10001`) on `data/`, and start using the saved image override above.
 Reload or recreate the proxy too if its configuration was restored, then repeat the deployment checks.
 Restore the website widget copy if that update also needs reversing. Before the next normal deployment,
 restore the intended source/configuration and rebuild; the temporary override is used only when passed with `-f`.
